@@ -69,6 +69,26 @@ function lc_js_skeleton_disable_block_directory_inserter() {
 add_action( 'after_setup_theme', 'lc_js_skeleton_disable_block_directory_inserter' );
 
 /**
+ * Suppress the "Welcome to the editor" guide and the pre-publish checks
+ * panel (the extra confirmation sidebar shown when you press Publish).
+ *
+ * Both are per-user preferences stored by core, so this sets them through
+ * the preferences/editor stores on every editor load; the user can't
+ * switch them back on while the theme is active.
+ *
+ * @return void
+ */
+function lc_js_skeleton_suppress_editor_nags() {
+	$script = "wp.domReady( function () {
+		wp.data.dispatch( 'core/preferences' ).set( 'core/edit-post', 'welcomeGuide', false );
+		wp.data.dispatch( 'core/preferences' ).set( 'core/edit-post', 'welcomeGuideTemplate', false );
+		wp.data.dispatch( 'core/editor' ).disablePublishSidebar();
+	} );";
+	wp_add_inline_script( 'wp-edit-post', $script );
+}
+add_action( 'enqueue_block_editor_assets', 'lc_js_skeleton_suppress_editor_nags' );
+
+/**
  * Enqueue the "Lede" RichText format — a components-popover toolbar
  * button (same selection popover as Bold/Italic/Link), not a block
  * attribute. A block-level Font Size control can't give just the first
